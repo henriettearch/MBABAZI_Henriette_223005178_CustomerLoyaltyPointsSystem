@@ -40,6 +40,19 @@ export default function Dashboard() {
   // Selected payment method
   const [paymentMethod, setPaymentMethod] = useState("cash");
 
+  // My Profile states
+  const [profile, setProfile] = useState(null);
+  const [profileDraft, setProfileDraft] = useState({
+    first_name: "",
+    last_name: "",
+    email: "",
+    phone: "",
+  });
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileMessage, setProfileMessage] = useState("");
+  const [profileError, setProfileError] = useState("");
+  const [profileSaving, setProfileSaving] = useState(false);
+
   useEffect(() => {
     async function loadCustomer() {
       const {
@@ -54,19 +67,102 @@ export default function Dashboard() {
 
       setUser(user);
 
-      const { data: profile } = await supabase
+      const { data: customerProfile, error: profileError } = await supabase
         .from("profiles")
-        .select("loyalty_points")
+        .select("first_name, last_name, email, phone, loyalty_points")
         .eq("id", user.id)
         .maybeSingle();
 
-      if (profile) setPoints(profile.loyalty_points ?? 0);
+      if (profileError) {
+        console.error("Could not load customer profile:", profileError);
+      }
+
+      if (customerProfile) {
+        setProfile(customerProfile);
+        setPoints(customerProfile.loyalty_points ?? 0);
+      }
 
       setLoading(false);
     }
 
     loadCustomer();
   }, [router]);
+
+  function openProfile() {
+    setProfileDraft({
+      first_name: profile?.first_name || "",
+      last_name: profile?.last_name || "",
+      email: profile?.email || user?.email || "",
+      phone: profile?.phone || "",
+    });
+
+    setProfileMessage("");
+    setProfileError("");
+    setProfileOpen(true);
+  }
+
+  async function saveProfile() {
+    if (!profileDraft.first_name.trim() || !profileDraft.last_name.trim()) {
+      setProfileError("First name and last name are required.");
+      return;
+    }
+
+    if (!profileDraft.email.trim()) {
+      setProfileError("Email address is required.");
+      return;
+    }
+
+    setProfileSaving(true);
+    setProfileMessage("");
+    setProfileError("");
+
+    try {
+      // Update only the editable profile fields.
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({
+          first_name: profileDraft.first_name.trim(),
+          last_name: profileDraft.last_name.trim(),
+          phone: profileDraft.phone.trim(),
+        })
+        .eq("id", user.id);
+
+      if (updateError) {
+        throw updateError;
+      }
+
+      // Update the local profile information.
+      setProfile((current) => ({
+        ...current,
+        first_name: profileDraft.first_name.trim(),
+        last_name: profileDraft.last_name.trim(),
+        phone: profileDraft.phone.trim(),
+      }));
+
+      // Email changes must go through Supabase Auth.
+      const newEmail = profileDraft.email.trim();
+
+      if (newEmail !== (profile?.email || user?.email)) {
+        const { error: emailError } = await supabase.auth.updateUser({
+          email: newEmail,
+        });
+
+        if (emailError) {
+          throw emailError;
+        }
+
+        setProfileMessage(
+          "Your other profile details were saved. Please check your email and follow the confirmation link to complete your email change."
+        );
+      } else {
+        setProfileMessage("Your profile was updated successfully.");
+      }
+    } catch (error) {
+      setProfileError(error.message || "Could not update your profile.");
+    } finally {
+      setProfileSaving(false);
+    }
+  }
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -123,7 +219,7 @@ export default function Dashboard() {
     );
   }
 
-  const firstName = user?.user_metadata?.first_name || "Customer";
+  const firstName = profile?.first_name || user?.user_metadata?.first_name || "Customer";
 
   return (
     <main className="min-h-screen bg-slate-50 text-gray-800">
@@ -150,6 +246,13 @@ export default function Dashboard() {
             </button>
 
             <button
+              onClick={openProfile}
+              className="border border-green-700 text-green-800 rounded-xl px-4 py-3 font-semibold hover:bg-green-50"
+            >
+              My Profile
+            </button>
+
+            <button
               onClick={handleLogout}
               className="border border-gray-300 rounded-xl px-4 py-3 font-semibold hover:bg-gray-100"
             >
@@ -160,6 +263,118 @@ export default function Dashboard() {
       </header>
 
       <div className="max-w-7xl mx-auto px-5 py-8">
+
+        {/* My Profile section */}
+        {profileOpen && (
+          <section className="mb-8 bg-white border border-gray-200 shadow-lg rounded-2xl p-6">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-black text-green-900">
+                My Profile
+              </h2>
+
+              <button
+                onClick={() => setProfileOpen(false)}
+                className="text-gray-500 hover:text-gray-900 font-semibold"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label className="block font-semibold mb-2">First Name</label>
+                <input
+                  type="text"
+                  value={profileDraft.first_name}
+                  onChange={(e) =>
+                    setProfileDraft({
+                      ...profileDraft,
+                      first_name: e.target.value,
+                    })
+                  }
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Last Name</label>
+                <input
+                  type="text"
+                  value={profileDraft.last_name}
+                  onChange={(e) =>
+                    setProfileDraft({
+                      ...profileDraft,
+                      last_name: e.target.value,
+                    })
+                  }
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Email Address</label>
+                <input
+                  type="email"
+                  value={profileDraft.email}
+                  onChange={(e) =>
+                    setProfileDraft({
+                      ...profileDraft,
+                      email: e.target.value,
+                    })
+                  }
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Changing your email requires email confirmation.
+                </p>
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Phone Number</label>
+                <input
+                  type="tel"
+                  value={profileDraft.phone}
+                  onChange={(e) =>
+                    setProfileDraft({
+                      ...profileDraft,
+                      phone: e.target.value,
+                    })
+                  }
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3"
+                />
+              </div>
+            </div>
+
+            <div className="mt-5 bg-green-50 rounded-xl p-4">
+              <p className="text-sm text-green-800 font-semibold">
+                Your Loyalty Points
+              </p>
+              <p className="text-2xl font-black text-green-900">
+                {points} points
+              </p>
+              <p className="text-xs text-gray-500 mt-1">
+                Loyalty points are managed by FreshMart and cannot be edited here.
+              </p>
+            </div>
+
+            {profileError && (
+              <p className="text-red-600 text-sm mt-4">{profileError}</p>
+            )}
+
+            {profileMessage && (
+              <p className="text-green-700 text-sm mt-4">{profileMessage}</p>
+            )}
+
+            <button
+              onClick={saveProfile}
+              disabled={profileSaving}
+              className="mt-6 bg-green-800 hover:bg-green-900 disabled:opacity-50 text-white rounded-xl px-7 py-3 font-bold"
+            >
+              {profileSaving ? "Saving..." : "Save Changes"}
+            </button>
+          </section>
+        )}
+
         <section className="rounded-3xl overflow-hidden bg-green-950 text-white relative min-h-64 flex items-center">
           <img
             src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600"
