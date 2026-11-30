@@ -6,23 +6,23 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
 const products = [
-  { id: 1, name: "Fresh Tomatoes", category: "Vegetables", size: "250g", price: 1800, image: "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=600" },
+  { id: 1, name: "Fresh Tomatoes", category: "Vegetables", size: "250g", price: 100, image: "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=600" },
   { id: 2, name: "Fresh Carrots", category: "Vegetables", size: "1kg", price: 2000, image: "https://images.unsplash.com/photo-1445282768818-728615cc910a?w=600" },
   { id: 3, name: "Fresh Spinach", category: "Vegetables", size: "1kg", price: 1200, image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=600" },
-  { id: 4, name: "Green Pepper", category: "Vegetables", size: "1 piece", price: 1100, image: "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=600" },
-  { id: 5, name: "Sweet Bananas", category: "Fruits", size: "1 piece", price: 1100, image: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=600" },
-  { id: 6, name: "Red Apples", category: "Fruits", size: "1 piece", price: 1000, image: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600" },
-  { id: 7, name: "Fresh Avocado", category: "Fruits", size: "1 piece", price: 1100, image: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=600" },
-  { id: 8, name: "Fresh Oranges", category: "Fruits", size: "1 piece", price: 800, image: "https://images.unsplash.com/photo-1547514701-42782101795e?w=600" },
+  { id: 4, name: "Green Pepper", category: "Vegetables", size: "1 piece", price: 100, image: "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=600" },
+  { id: 5, name: "Sweet Bananas", category: "Fruits", size: "1 piece", price: 100, image: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=600" },
+  { id: 6, name: "Red Apples", category: "Fruits", size: "1 piece", price: 500, image: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600" },
+  { id: 7, name: "Fresh Avocado", category: "Fruits", size: "1 piece", price: 500, image: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=600" },
+  { id: 8, name: "Fresh Oranges", category: "Fruits", size: "1 piece", price: 400, image: "https://images.unsplash.com/photo-1547514701-42782101795e?w=600" },
   { id: 9, name: "Potato Chips", category: "Snacks", size: "Small packet", price: 1500, image: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=600" },
-  { id: 10, name: "Chocolate Donut", category: "Snacks", size: "1 piece", price: 1700, image: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600" },
-  { id: 11, name: "Chocolate Croissant", category: "Snacks", size: "1 piece", price: 3500, image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600" },
-  { id: 12, name: "Instant Noodles", category: "Snacks", size: "70g", price: 1100, image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600" },
-  { id: 13, name: "Whole Milk", category: "Milk", size: "1 litre", price: 2800, image: "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=600" },
-  { id: 14, name: "Fresh Milk", category: "Milk", size: "500ml", price: 1500, image: "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600" },
-  { id: 15, name: "Vanilla Ice Cream", category: "Ice Cream", size: "250ml", price: 4300, image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600" },
-  { id: 16, name: "Chocolate Ice Cream", category: "Ice Cream", size: "500ml", price: 7800, image: "https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=600" },
-  { id: 17, name: "Strawberry Ice Cream", category: "Ice Cream", size: "500ml", price: 7300, image: "https://images.unsplash.com/photo-1488900128323-21503983a07e?w=600" },
+  { id: 10, name: "Chocolate Donut", category: "Snacks", size: "1 piece", price: 1000, image: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600" },
+  { id: 11, name: "Chocolate Croissant", category: "Snacks", size: "1 piece", price: 500, image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600" },
+  { id: 12, name: "Instant Noodles", category: "Snacks", size: "70g", price: 600, image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600" },
+  { id: 13, name: "Whole Milk", category: "Milk", size: "1 litre", price: 1000, image: "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=600" },
+  { id: 14, name: "Fresh Milk", category: "Milk", size: "500ml", price: 700, image: "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600" },
+  { id: 15, name: "Vanilla Ice Cream", category: "Ice Cream", size: "250ml", price: 400, image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600" },
+  { id: 16, name: "Chocolate Ice Cream", category: "Ice Cream", size: "500ml", price: 800, image: "https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=600" },
+  { id: 17, name: "Strawberry Ice Cream", category: "Ice Cream", size: "500ml", price: 700, image: "https://images.unsplash.com/photo-1488900128323-21503983a07e?w=600" },
 ];
 
 const categories = ["All", "Vegetables", "Fruits", "Snacks", "Milk", "Ice Cream"];
