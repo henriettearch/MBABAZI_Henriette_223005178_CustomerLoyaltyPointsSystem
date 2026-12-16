@@ -38,8 +38,6 @@ export default function Dashboard() {
   const [cartOpen, setCartOpen] = useState(false);
 
   // Selected payment method
-  const [paymentMethod, setPaymentMethod] = useState("cash");
-  const [showCheckout, setShowCheckout] = useState(false);
   const [placingOrder, setPlacingOrder] = useState(false);
   const [orderMessage, setOrderMessage] = useState("");
   const [orderError, setOrderError] = useState("");
@@ -227,7 +225,7 @@ export default function Dashboard() {
     // Clear the cart after successful order creation.
     setCart([]);
     setCartOpen(false);
-    setShowCheckout(false);
+    
 
     setOrderMessage(
       `Order placed successfully! Order ID: ${data.order_id}. Please pay ${money(data.total_amount)} in cash at the cashier. Your loyalty points will be awarded after payment is confirmed.`
