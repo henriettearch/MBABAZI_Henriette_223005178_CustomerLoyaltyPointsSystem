@@ -40,6 +40,9 @@ export default function Dashboard() {
   // Selected payment method
   const [paymentMethod, setPaymentMethod] = useState("cash");
   const [showCheckout, setShowCheckout] = useState(false);
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [orderMessage, setOrderMessage] = useState("");
+  const [orderError, setOrderError] = useState("");
 
   // My Profile states
   const [profile, setProfile] = useState(null);
@@ -169,6 +172,72 @@ export default function Dashboard() {
     await supabase.auth.signOut();
     router.replace("/login");
   }
+
+  async function handlePlaceOrder() {
+  if (cart.length === 0) {
+    setOrderError("Your cart is empty.");
+    return;
+  }
+
+  setPlacingOrder(true);
+  setOrderError("");
+  setOrderMessage("");
+
+  try {
+    // Get the customer's current Supabase session.
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
+
+    if (sessionError || !session) {
+      router.replace("/login");
+      return;
+    }
+
+    // Send the order to Django.
+    const response = await fetch("/api/backend/orders/create/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        payment_method: "cash",
+        items: cart.map((item) => ({
+          product_id: item.id,
+          quantity: item.quantity,
+        })),
+      }),
+    });
+
+    const contentType = response.headers.get("content-type") || "";
+
+    if (!contentType.includes("application/json")) {
+      throw new Error("Unexpected server response. Please try again.");
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Could not place your order.");
+    }
+
+    // Clear the cart after successful order creation.
+    setCart([]);
+    setCartOpen(false);
+    setShowCheckout(false);
+
+    setOrderMessage(
+      `Order placed successfully! Order ID: ${data.order_id}. Please pay ${money(data.total_amount)} in cash at the cashier. Your loyalty points will be awarded after payment is confirmed.`
+    );
+  } catch (error) {
+    setOrderError(error.message || "Something went wrong while placing your order.");
+  } finally {
+    setPlacingOrder(false);
+  }
+}
 
   function addToCart(product) {
     setCart((current) => {
@@ -473,7 +542,34 @@ export default function Dashboard() {
             ))}
           </div>
         </section>
+{orderMessage && (
+  <div className="mt-6 bg-green-50 border border-green-200 rounded-xl p-5">
+    <p className="font-bold text-green-800">
+      Order submitted successfully!
+    </p>
+    <p className="text-sm text-green-700 mt-2">
+      {orderMessage}
+    </p>
+    <button
+      onClick={() => setOrderMessage("")}
+      className="mt-3 text-sm font-semibold text-green-800 underline"
+    >
+      Dismiss
+    </button>
+  </div>
+)}
 
+       {orderError && (
+         <div className="mt-6 bg-red-50 border border-red-200 rounded-xl p-4">
+         <p className="text-red-700 font-semibold">{orderError}</p>
+         <button
+          onClick={() => setOrderError("")}
+          className="mt-2 text-sm underline text-red-700"
+         >
+          Dismiss
+         </button>
+         </div>
+         )}
         {cartOpen && (
           <section className="mt-10 bg-white border border-gray-200 shadow-lg rounded-2xl p-6">
             <div className="flex justify-between items-center mb-6">
@@ -528,29 +624,27 @@ export default function Dashboard() {
                   </div>
 
                   {/* Payment method selection */}
-                  <div className="flex flex-col gap-3 w-full sm:w-auto">
-                    <label className="font-semibold text-gray-700">
-                      Choose your payment method
-                    </label>
+                <div className="flex flex-col gap-3 w-full sm:w-auto">
+                 <label className="font-semibold text-gray-700">
+                  Payment method
+                 </label>
+                 <div className="border border-green-200 bg-green-50 rounded-xl px-4 py-3">
+                   <p className="font-bold text-green-800">Cash payment</p>
+                   <p className="text-sm text-gray-600">
+                   Pay at the cashier after placing your order.
+                   </p>
+                 </div>
 
-                    <select
-                      value={paymentMethod}
-                      onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="border border-gray-300 rounded-xl px-4 py-3 bg-white"
-                    >
-                      <option value="cash">Cash payment</option>
-                      <option value="online">Online payment</option>
-                    </select>
-
-                    <button
-                    onClick={() => setShowCheckout(true)}
-                    className="bg-orange-500 hover:bg-orange-600 text-white rounded-xl px-7 py-3 font-bold"
-                    >
-                    Continue to payment
-                    </button>
-                  </div>
-                </div>
-              </>
+                <button
+                  onClick={handlePlaceOrder}
+                  disabled={placingOrder || cart.length === 0}
+                  className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white rounded-xl px-7 py-3 font-bold"
+                >
+                  {placingOrder ? "Placing order..." : "Place order"}
+                </button>
+              </div>
+            </div>
+            </>
             )}
           </section>
         )}

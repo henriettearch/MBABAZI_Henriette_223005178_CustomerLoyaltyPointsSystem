@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "orders.apps.OrdersConfig",
     "rest_framework",
     "corsheaders",
     "customers",
