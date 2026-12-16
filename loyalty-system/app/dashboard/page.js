@@ -211,22 +211,20 @@ export default function Dashboard() {
     });
 
     const responseText = await response.text();
-
     let data;
-
     try {
-     data = JSON.parse(responseText);
+      data = JSON.parse(responseText);
     } catch {
-       console.error("Order API response:", {
-       status: response.status,
-       url: response.url,
-       response: responseText.slice(0, 1000),
-       });
+      console.error("Order API response:", {
+        status: response.status,
+        url: response.url,
+        response: responseText.slice(0, 1000),
+      });
 
-        throw new Error(
-           `Server error (HTTP ${response.status}). Check the browser console.`
-             );
-      }
+      throw new Error(
+        `Server error (HTTP ${response.status}). Check the browser console.`
+      );
+    }
 
     if (!response.ok) {
       throw new Error(data.error || "Could not place your order.");
