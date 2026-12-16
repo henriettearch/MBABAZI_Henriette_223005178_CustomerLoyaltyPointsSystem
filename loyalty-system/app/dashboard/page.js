@@ -210,13 +210,23 @@ export default function Dashboard() {
       }),
     });
 
-    const contentType = response.headers.get("content-type") || "";
+    const responseText = await response.text();
 
-    if (!contentType.includes("application/json")) {
-      throw new Error("Unexpected server response. Please try again.");
-    }
+    let data;
 
-    const data = await response.json();
+    try {
+     data = JSON.parse(responseText);
+    } catch {
+       console.error("Order API response:", {
+       status: response.status,
+       url: response.url,
+       response: responseText.slice(0, 1000),
+       });
+
+        throw new Error(
+           `Server error (HTTP ${response.status}). Check the browser console.`
+             );
+      }
 
     if (!response.ok) {
       throw new Error(data.error || "Could not place your order.");
@@ -232,7 +242,7 @@ export default function Dashboard() {
     );
   } catch (error) {
     setOrderError(error.message || "Something went wrong while placing your order.");
-  } finally {
+  } finally{
     setPlacingOrder(false);
   }
 }
