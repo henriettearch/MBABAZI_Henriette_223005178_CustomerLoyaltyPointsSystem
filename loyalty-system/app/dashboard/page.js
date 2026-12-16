@@ -39,6 +39,7 @@ export default function Dashboard() {
 
   // Selected payment method
   const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [showCheckout, setShowCheckout] = useState(false);
 
   // My Profile states
   const [profile, setProfile] = useState(null);
@@ -542,16 +543,10 @@ export default function Dashboard() {
                     </select>
 
                     <button
-                      onClick={() => {
-                        if (paymentMethod === "cash") {
-                          alert("You selected cash payment. Please pay at the cashier.");
-                        } else {
-                          alert("You selected online payment. Online payment processing will be connected once a payment provider is integrated.");
-                        }
-                      }}
-                      className="bg-orange-500 hover:bg-orange-600 text-white rounded-xl px-7 py-3 font-bold"
+                    onClick={() => setShowCheckout(true)}
+                    className="bg-orange-500 hover:bg-orange-600 text-white rounded-xl px-7 py-3 font-bold"
                     >
-                      Continue to payment
+                    Continue to payment
                     </button>
                   </div>
                 </div>
